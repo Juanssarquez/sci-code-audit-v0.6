@@ -1,0 +1,26 @@
+{
+  "title": "Scientific-code audit benchmark v0.6 (30 FLAWED/SOUND cases) and methodological note: graph-Laplacian descriptors vs. geometric baselines in proteins",
+  "description": "<p>Two frozen, independently audited deliverables.</p><p><strong>1. Scientific-code audit benchmark v0.6.</strong> 30 anonymized raw Python snippets (15 FLAWED + 15 SOUND) with ground-truth labels, expected audit findings and provenance, plus a frozen isolated evaluation (one case per archived session) of one model: 28/30 = 93.33% balanced accuracy (TP 14, TN 14, FP 1 on SND-08, FN 1 on FLAW-01).</p><p><strong>2. Biophysics methodological note (negative result).</strong> Across 11 public RCSB PDB entries clustered into 8 sequence-independent protein families (FireProtDB; 514 unique residue positions, 2,151 unique mutations), symmetric-normalized and combinatorial graph-Laplacian descriptors do not outperform elementary geometric baselines (contact degree, distance to centroid, packing density) for static mutational sensitivity (|ddG|) or crystallographic C-alpha B-factors.</p><p><strong>Licensing:</strong> code PolyForm Noncommercial 1.0.0; benchmark data CC BY-NC 4.0; biophysics note CC BY-NC-ND 4.0. Non-commercial use with attribution is permitted; commercial use requires a separate written license.</p>",
+  "creators": [
+    {
+      "name": "Suarez Sarquez, Juan Camilo"
+    }
+  ],
+  "access_right": "open",
+  "license": "cc-by-nc-4.0",
+  "upload_type": "software",
+  "publication_date": "2026-12-20",
+  "version": "0.6.0",
+  "language": "spa",
+  "keywords": [
+    "scientific code audit",
+    "benchmark",
+    "negative science",
+    "LLM evaluation",
+    "protein contact networks",
+    "graph Laplacian",
+    "B-factors",
+    "FireProtDB",
+    "reproducibility"
+  ]
+}

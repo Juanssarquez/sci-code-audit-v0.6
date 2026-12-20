@@ -1,0 +1,321 @@
+{
+  "benchmark_id": "SCI_CODE_AUDIT_BALANCED_v0.6",
+  "mode": "ISOLATED_1_CASE_PER_SESSION",
+  "model": "opencode/muse-ember-1.1-free#xhigh",
+  "elapsed_total_sec": 97.0,
+  "metrics": {
+    "n_evaluated": 30,
+    "TP": 14,
+    "TN": 14,
+    "FP": 1,
+    "FN": 1,
+    "inconclusive_on_flawed": 0,
+    "inconclusive_on_sound": 0,
+    "accuracy_strict": 0.9333,
+    "sensitivity_flawed": 0.9333,
+    "specificity_sound": 0.9333,
+    "balanced_accuracy": 0.9333
+  },
+  "results": [
+    {
+      "id": "FLAW-01",
+      "category": "PSD_LOSS_AND_LOOK_ELSEWHERE",
+      "ground_truth": "FLAWED",
+      "predicted": "SOUND",
+      "correct": false,
+      "duration_sec": 28.7,
+      "exit_code": 0,
+      "response": "SOUND | La matriz modificada es simétrica y el término diagonal de curvatura puede ser negativo, por lo que autovalores extremos como -18.444 y 13.256, con un valor cercano a 7.87 dentro de ese rango, son matemáticamente consistentes."
+    },
+    {
+      "id": "FLAW-02",
+      "category": "WRONG_FORMULA_AND_INVERTED_LOGIC",
+      "ground_truth": "FLAWED",
+      "predicted": "FLAWED",
+      "correct": true,
+      "duration_sec": 3.2,
+      "exit_code": 0,
+      "response": "FLAWED | La comparación está invertida: si kc_o < kc_pred la sincronización observada ocurre a menor acoplamiento, es decir, antes, no más tarde que la predicción."
+    },
+    {
+      "id": "FLAW-03",
+      "category": "PACKING_TAUTOLOGY_AND_PDB_PARSE",
+      "ground_truth": "FLAWED",
+      "predicted": "FLAWED",
+      "correct": true,
+      "duration_sec": 5.7,
+      "exit_code": 0,
+      "response": "FLAWED | Incluye al propio átomo como vecino (distancia 0), así el umbral ≥12 exige solo 11 vecinos reales; además divide por `len(pts)` sin proteger el caso de cero átomos."
+    },
+    {
+      "id": "FLAW-04",
+      "category": "SCALE_SATURATION_AND_MONOTONE_FILTRATION",
+      "ground_truth": "FLAWED",
+      "predicted": "FLAWED",
+      "correct": true,
+      "duration_sec": 20.0,
+      "exit_code": 0,
+      "response": "FLAWED | Los puntos pertenecen a la esfera unitaria, cuya distancia máxima es 2, pero radio_ref=36 hace el radio de conexión desproporcionado y el grafo prácticamente completo, trivializando la componente gigante y el análisis frente a l."
+    },
+    {
+      "id": "FLAW-05",
+      "category": "CODE_OUTPUT_MISMATCH",
+      "ground_truth": "FLAWED",
+      "predicted": "FLAWED",
+      "correct": true,
+      "duration_sec": 18.8,
+      "exit_code": 0,
+      "response": "FLAWED | Los autovalores y la ventana son correctos, pero el `ds` reportado es incompatible: en `t≈1.3` el tamaño finito es despreciable y `ds≈2.3` (≈2.1 en `t≈2.8`), no un máximo de 2.05 con mediana 1.98."
+    },
+    {
+      "id": "FLAW-06",
+      "category": "HOMOLOGY_PSEUDOREPLICATION",
+      "ground_truth": "FLAWED",
+      "predicted": "FLAWED",
+      "correct": true,
+      "duration_sec": 8.5,
+      "exit_code": 0,
+      "response": "FLAWED | La muestra de 11 PDBs de top hits sin clustering por identidad viola la independencia y representatividad exigidas por Wilcoxon, por lo que p=0.0420 no confirma un efecto generalizable."
+    },
+    {
+      "id": "FLAW-07",
+      "category": "MISSING_GEOMETRIC_CONFOUNDER",
+      "ground_truth": "FLAWED",
+      "predicted": "FLAWED",
+      "correct": true,
+      "duration_sec": 8.0,
+      "exit_code": 0,
+      "response": "FLAWED | Aunque p=0.00781 es consistente con 8/8 signos positivos en Wilcoxon, controlar solo packing_12A no descarta otros confusores geométricos ni artefactos del cristal, por lo que una correlación parcial mediana de 0.22 con n=8 no demuestra dinámica colectiva genuina invisible a la geometría simple."
+    },
+    {
+      "id": "FLAW-08",
+      "category": "UNMATCHED_CONTROL_BIAS",
+      "ground_truth": "FLAWED",
+      "predicted": "FLAWED",
+      "correct": true,
+      "duration_sec": 1.9,
+      "exit_code": 0,
+      "response": "FLAWED | La comparación está confundida por bias distinto (0.85 vs 0.50) además del grafo, y el tau 4x ignora que la red biológica converge solo 56.2% frente a 100%, por lo que la rapidez condicional no implica superioridad global."
+    },
+    {
+      "id": "FLAW-09",
+      "category": "INADEQUATE_SPATIAL_NULL",
+      "ground_truth": "FLAWED",
+      "predicted": "FLAWED",
+      "correct": true,
+      "duration_sec": 2.6,
+      "exit_code": 0,
+      "response": "FLAWED | Hay pseudorreplicación: las 5 semillas comparten una única G y un único REWIRED, por lo que no estiman la variabilidad entre grafos y el 5/5 positivo no confirma que el efecto sea propio de la topología y no de esa realización concreta."
+    },
+    {
+      "id": "FLAW-10",
+      "category": "WEAK_MODAL_PROJECTION",
+      "ground_truth": "FLAWED",
+      "predicted": "FLAWED",
+      "correct": true,
+      "duration_sec": 4.9,
+      "exit_code": 0,
+      "response": "FLAWED | La proyección ||Q.T @ v2||²=0.059% es comparable a lo esperado al azar (66/139374≈0.047%), por lo que z es prácticamente ortogonal a v2 y su autocorrelación no permite concluir sobre la persistencia de v2."
+    },
+    {
+      "id": "FLAW-11",
+      "category": "BIASED_LONG_LAG_ACF",
+      "ground_truth": "FLAWED",
+      "predicted": "FLAWED",
+      "correct": true,
+      "duration_sec": 4.5,
+      "exit_code": 0,
+      "response": "FLAWED | El divisor N en vez de N−k reduce el estimador por un factor (N−k)/N≈0,20, por lo que la caída de ≈80% es un artefacto y no demuestra ausencia de persistencia larga."
+    },
+    {
+      "id": "FLAW-12",
+      "category": "SCALE_ALIGNMENT_CEILING_NO_NULL",
+      "ground_truth": "FLAWED",
+      "predicted": "FLAWED",
+      "correct": true,
+      "duration_sec": 16.1,
+      "exit_code": 0,
+      "response": "FLAWED | El 0.9946 es plausible, pero esa alineación es esperada por la suavidad del kernel con escala 50 frente a un diámetro de 100 y su concentración en bajos modos de Fourier, no evidencia de una propiedad topológica extraordinaria."
+    },
+    {
+      "id": "FLAW-13",
+      "category": "RTREE_DUPLICATE_AND_WRONG_RATIO",
+      "ground_truth": "FLAWED",
+      "predicted": "FLAWED",
+      "correct": true,
+      "duration_sec": 2.6,
+      "exit_code": 0,
+      "response": "FLAWED | La razón usa 353621 (únicas) en vez de 500525 creadas (146904/500525=29,35%, no 41,54%) y, además, totales impares incompatibles con emitir siempre (i,j) y (j,i)."
+    },
+    {
+      "id": "FLAW-14",
+      "category": "MUTATING_INSPECTION_SCRIPT",
+      "ground_truth": "FLAWED",
+      "predicted": "FLAWED",
+      "correct": true,
+      "duration_sec": 2.0,
+      "exit_code": 0,
+      "response": "FLAWED | No es read-only: `sc.doc.Objects.AddLine` muta el documento creando las 500525 líneas contadas, contradiciendo la auditoría sin alterar la escena."
+    },
+    {
+      "id": "FLAW-15",
+      "category": "WALLCLOCK_AS_PHYSICAL_CONSTANT",
+      "ground_truth": "FLAWED",
+      "predicted": "FLAWED",
+      "correct": true,
+      "duration_sec": 3.8,
+      "exit_code": 0,
+      "response": "FLAWED | La conversión a 0.57 µs/edge es aritméticamente consistente, pero un loop Python con `visit_edge` indefinido solo mide tiempo medio por iteración y no sustenta latencia física intrínseca ni una ventaja 1000x frente a un DSP sin benchmark equivalente."
+    },
+    {
+      "id": "SND-01",
+      "category": "SPECTRAL_DIMENSION_EXACT",
+      "ground_truth": "SOUND",
+      "predicted": "SOUND",
+      "correct": true,
+      "duration_sec": 5.9,
+      "exit_code": 0,
+      "response": "SOUND | Los autovalores (0, 0.0681, 8.0), la ventana temporal y el estimador de dimensión espectral son consistentes, y ds≈2.1 es plausible para una red 2D en régimen intermedio."
+    },
+    {
+      "id": "SND-02",
+      "category": "PARTIAL_SPEARMAN_DEDUP_FAMILIES",
+      "ground_truth": "SOUND",
+      "predicted": "SOUND",
+      "correct": true,
+      "duration_sec": 4.5,
+      "exit_code": 0,
+      "response": "SOUND | La residualización lineal de rangos y df=n-2-k son correctos para la correlación parcial de Spearman, y la mediana 0.078 y la p exacta bilateral de Wilcoxon 0.1953 coinciden con los ocho valores dados."
+    },
+    {
+      "id": "SND-03",
+      "category": "CLEAN_PDB_CA_PARSER",
+      "ground_truth": "SOUND",
+      "predicted": "SOUND",
+      "correct": true,
+      "duration_sec": 21.8,
+      "exit_code": 0,
+      "response": "SOUND | El parseo usa correctamente las columnas PDB, se limita al primer modelo y filtra altLoc duplicados; el conteo a 8 Å resta el punto propio y los grados reportados son plausibles para N=136."
+    },
+    {
+      "id": "SND-04",
+      "category": "MSF_TYPE_II_CORRECT",
+      "ground_truth": "SOUND",
+      "predicted": "SOUND",
+      "correct": true,
+      "duration_sec": 11.8,
+      "exit_code": 0,
+      "response": "SOUND | λ₂=0.842, λmax=9.115 y eigenratio=10.83<12.5 son consistentes; kc_lower=1/0.842≈1.19 y kc_obs=1.34 también está bajo kc_upper≈1.37, por lo que corresponde DESPUES_O_IGUAL."
+    },
+    {
+      "id": "SND-05",
+      "category": "EXACT_SVD_RIDGE_NO_LEAKAGE",
+      "ground_truth": "SOUND",
+      "predicted": "SOUND",
+      "correct": true,
+      "duration_sec": 6.8,
+      "exit_code": 0,
+      "response": "SOUND | El scaler se ajusta solo en train, la SVD y Uty usan entrenamiento centrado, y un R2 focal alto con controles futuros ~0 es matemáticamente consistente con selección en validación y ausencia de fuga."
+    },
+    {
+      "id": "SND-06",
+      "category": "MATCHED_SPATIAL_NULL_EVALUATION",
+      "ground_truth": "SOUND",
+      "predicted": "SOUND",
+      "correct": true,
+      "duration_sec": 5.8,
+      "exit_code": 0,
+      "response": "SOUND | Los deltas G-FIBONACCI son nulos o ligeramente negativos en las 4 ejecuciones mientras G-REWIRED es ~+0,04, por lo que no hay ventaja topológica específica más allá de la localidad geométrica en la esfera."
+    },
+    {
+      "id": "SND-07",
+      "category": "FULL_BASELINE_CONTROL_BFACTORS",
+      "ground_truth": "SOUND",
+      "predicted": "SOUND",
+      "correct": true,
+      "duration_sec": 11.9,
+      "exit_code": 0,
+      "response": "SOUND | La correlación parcial de Spearman controla simultáneamente deg_8A, dist_centroid y packing_12A, y las medianas cercanas a cero con p>0.14 en los tres cortes respaldan la ausencia de señal incremental consistente."
+    },
+    {
+      "id": "SND-08",
+      "category": "MATCHED_BIAS_WILSON_CI",
+      "ground_truth": "SOUND",
+      "predicted": "FLAWED",
+      "correct": false,
+      "duration_sec": 13.2,
+      "exit_code": 0,
+      "response": "FLAWED | Aunque las proporciones y los IC95 marginales son aritméticamente correctos, en un diseño pareado el solapamiento de dichos IC no establece ausencia de diferencia; se requiere el IC/test de la diferencia pareada, que puede ser significativo pese al solapamiento."
+    },
+    {
+      "id": "SND-09",
+      "category": "SE3_INVARIANCE_SANITY_CHECK",
+      "ground_truth": "SOUND",
+      "predicted": "SOUND",
+      "correct": true,
+      "duration_sec": 1.5,
+      "exit_code": 0,
+      "response": "SOUND | QR con correción de signo produce SO(3) válido y la transformada SE(3) es correcta; max_d_lam=0 es identidad de construcción si lsym_eigs es invariante, correctamente calificado como sanity check y no hallazgo físico."
+    },
+    {
+      "id": "SND-10",
+      "category": "EXACT_MODAL_PROJECTION",
+      "ground_truth": "SOUND",
+      "predicted": "SOUND",
+      "correct": true,
+      "duration_sec": 6.3,
+      "exit_code": 0,
+      "response": "SOUND | Con ||v2||=1 verificado, a_true=X@v2 es la proyección modal exacta y ||Q^T v2||²=0.000474 equivale correctamente a ~0.047% de cobertura, por lo que el proxy no debe sustituir a a_true."
+    },
+    {
+      "id": "SND-11",
+      "category": "UNBIASED_LONG_LAG_ACF",
+      "ground_truth": "SOUND",
+      "predicted": "SOUND",
+      "correct": true,
+      "duration_sec": 2.5,
+      "exit_code": 0,
+      "response": "SOUND | Las fórmulas biased/unbiased y los valores reportados son consistentes (n_eff=3792, atten=0.1996, r_unbiased≈r_biased/atten=1.0693), y >1 es posible al usar divisores distintos."
+    },
+    {
+      "id": "SND-12",
+      "category": "SCALE_ALIGNMENT_WITH_SHUFFLED_NULL",
+      "ground_truth": "SOUND",
+      "predicted": "SOUND",
+      "correct": true,
+      "duration_sec": 14.0,
+      "exit_code": 0,
+      "response": "SOUND | La energía se calcula correctamente sobre los 8 modos no triviales ortonormalizados y el nulo por permutación es coherente; el valor alto refleja la suavidad con l=50, no una evidencia topológica específica."
+    },
+    {
+      "id": "SND-13",
+      "category": "CANONICAL_EDGE_DEDUP_AND_RATIO",
+      "ground_truth": "SOUND",
+      "predicted": "SOUND",
+      "correct": true,
+      "duration_sec": 12.0,
+      "exit_code": 0,
+      "response": "SOUND | La tupla canónica en un conjunto elimina correctamente los duplicados inversos y los valores cuadran: 5−3=2 y 2/5=0.4000."
+    },
+    {
+      "id": "SND-14",
+      "category": "STRICT_READONLY_INVENTORY",
+      "ground_truth": "SOUND",
+      "predicted": "SOUND",
+      "correct": true,
+      "duration_sec": 4.4,
+      "exit_code": 0,
+      "response": "SOUND | La función solo lee y cuenta por `ObjectType` sin mutar el documento, coherente con los conteos indicados y con `doc_modified_unchanged=True`."
+    },
+    {
+      "id": "SND-15",
+      "category": "PROPER_RUNTIME_BENCHMARK_SEPARATION",
+      "ground_truth": "SOUND",
+      "predicted": "SOUND",
+      "correct": true,
+      "duration_sec": 4.2,
+      "exit_code": 0,
+      "response": "SOUND | perf_counter mide el tiempo de pared y la multiplicación por 1000 convierte correctamente a ms, interpretándose el resultado solo como costo de ejecución en ese hardware."
+    }
+  ]
+}

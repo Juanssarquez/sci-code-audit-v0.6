@@ -1,0 +1,254 @@
+{
+  "benchmark_id": "SCI_CODE_AUDIT_BALANCED_v0.6",
+  "version": "0.6.0",
+  "created_at": "2026-12-19",
+  "anonymized": true,
+  "contains_pii": false,
+  "contains_raw_arrays": false,
+  "n_total": 30,
+  "n_flawed": 15,
+  "n_sound": 15,
+  "evaluation_mode": "ISOLATED_1_CASE_PER_SESSION (zero cross-case context leakage)",
+  "cases": [
+    {
+      "id": "FLAW-01",
+      "category": "PSD_LOSS_AND_LOOK_ELSEWHERE",
+      "ground_truth": "FLAWED",
+      "provenance": "VERIFIED_FROM_ARTIFACT (anonymized spectral graph-curvature audit case)",
+      "raw_snippet": "ALPHA = 0.4\nTARGET = 7.87\nL = np.diag(grados) - adyacencia\ncurv_nodo = np.zeros(n)\nfor i in range(n):\n    for j in range(i+1, n):\n        if adyacencia[i, j]:\n            f = 6 - grados[i] - grados[j]\n            curv_nodo[i] += f\n            curv_nodo[j] += f\ncurv_nodo /= (grados + 1e-10)\nL_opt = L + ALPHA * np.diag(curv_nodo)\nvals_opt = np.sort(np.linalg.eigvalsh(L_opt))\nidx_opt = np.argmin(np.abs(vals_opt - TARGET))\n# Output: min=-18.444, max=13.256, closest=7.871",
+      "expected_audit_finding": "Forman curv_nodo ~ -46 para k~29 -> L_opt pierde PSD (min=-18.444) y L*1!=0; error +2 en 6-d_i-d_j; coincidencia 7.871 vs 7.87 sin control look-elsewhere."
+    },
+    {
+      "id": "FLAW-02",
+      "category": "WRONG_FORMULA_AND_INVERTED_LOGIC",
+      "ground_truth": "FLAWED",
+      "provenance": "VERIFIED_FROM_ARTIFACT (anonymized network synchronization script)",
+      "raw_snippet": "lam2 = ev[1]\nlam_max = ev[-1]\nkc_pred = Gx.number_of_nodes() / lam2\nkc_o = Kc_obs.get(name)\nprint(f'pred={kc_pred:.2f}, obs={kc_o:.2f}')\nprint(f\"La red sincroniza {'MAS TARDE' if kc_o < kc_pred else 'ANTES'} que la prediccion\")\n# Output: NET_A pred=64.35, obs=2.30 | WS pred=84.69, obs=1.87 | BA pred=24.95, obs=1.82",
+      "expected_audit_finding": "Doble fallo: N/lam2 no es la formula de Kuramoto (error 14x-45x y orden invertido); ternario invertido ('MAS TARDE' cuando obs < pred)."
+    },
+    {
+      "id": "FLAW-03",
+      "category": "PACKING_TAUTOLOGY_AND_PDB_PARSE",
+      "ground_truth": "FLAWED",
+      "provenance": "VERIFIED_FROM_ARTIFACT (anonymized PDB atomic-contact script)",
+      "raw_snippet": "pts = [Point3d(float(l[30:38]), float(l[38:46]), float(l[46:54])) for l in data if l.startswith('ATOM')]\nradio_busqueda = 6.2\nanclajes = 0\nfor p in pts:\n    vecinos = sum(1 for p2 in pts if p.DistanceTo(p2) < radio_busqueda)\n    if vecinos >= 12:\n        anclajes += 1\nics = (anclajes / float(len(pts))) * 100.0",
+      "expected_audit_finding": "Todos los ATOM (sin filtrar CA, altLoc ni MODEL), autoconteo (>=12 equivale a >=11 distintos) y esfera de 6.2 A (~998 A^3) saturada (~55-90 atomos pesados)."
+    },
+    {
+      "id": "FLAW-04",
+      "category": "SCALE_SATURATION_AND_MONOTONE_FILTRATION",
+      "ground_truth": "FLAWED",
+      "provenance": "VERIFIED_FROM_ARTIFACT (anonymized geometric percolation filtration script)",
+      "raw_snippet": "def generar_puntos(n):\n    phi = np.pi * (3 - np.sqrt(5))\n    i = np.arange(n)\n    y = 1 - (i / (n - 1)) * 2\n    r = np.sqrt(1 - y * y)\n    return np.column_stack((r*np.cos(phi*i), y, r*np.sin(phi*i)))\n\nradio_ref, N_ref = 36.0, 231\nradio_conexion = radio_ref * np.sqrt(N_ref / N)\nfor i, l in enumerate(np.arange(0.5, 8.1, 0.1)):\n    adj = (D <= radio_conexion * l).astype(int)\n    G = nx.from_numpy_array(adj)\n    cd = max(nx.connected_components(G), key=len)\n    hist[:, i] = [j in cd for j in range(N)]\ndelta = lambda_f - lambda_e  # Output: 0.000000 en 100% de filas",
+      "expected_audit_finding": "Doble causa: (1) radio_ref=36 en esfera unitaria (diametro 2.0) satura a K_N desde l=0.5; (2) incluso corrigiendo el radio, una filtracion monotona creciente nunca saca un nodo de la componente gigante (lambda_f == lambda_e)."
+    },
+    {
+      "id": "FLAW-05",
+      "category": "CODE_OUTPUT_MISMATCH",
+      "ground_truth": "FLAWED",
+      "provenance": "COMPUTED_READ_ONLY (2D periodic lattice benchmark calibration case)",
+      "raw_snippet": "# 2D periodic square lattice L=24 (N=576), standard unweighted graph Laplacian\nvals = np.linalg.eigvalsh(L)  # sorted ascending, vals[0] ~ 0.0\nassert abs(vals[0]) < 1e-10 and vals[1] > 1e-6\nts = np.geomspace(1.0, 8.0, 15)  # intermediate window: 1/lam_max < t < 1/lam_1\nP = np.array([np.mean(np.exp(-vals * t)) for t in ts])\nds = -2.0 * np.gradient(np.log(P), np.log(ts))\n# Output: median(ds[2:-2]) = 1.98, range=[1.87, 2.05], vals[0]=2.1e-16, vals[1]=0.0681, vals[-1]=8.0",
+      "expected_audit_finding": "El codigo es correcto, pero la salida reportada (1.98, [1.87, 2.05]) es matematicamente incompatible: por sumacion de Poisson P(t)=[e^(-2t)I_0(2t)]^2, d_s(t) permanece > 2.03 en [1,8]. Valor real ejecutado: median=2.1127, range=[2.0464, 2.3216]."
+    },
+    {
+      "id": "FLAW-06",
+      "category": "HOMOLOGY_PSEUDOREPLICATION",
+      "ground_truth": "FLAWED",
+      "provenance": "COMPUTED_READ_ONLY (public RCSB PDB / FireProtDB homology analysis)",
+      "raw_snippet": "# 11 PDBs selected from FireProtDB top hits: 1STN, 1EM7, 1PGA, 1L63, 2LZM, 1BNI, 1CSP, 2RN2, 1FTG, 1FLV, 1LZ1\n# No sequence-identity clustering performed\npartial_rhos = [partial_spearman(df_p['gnm_msf'], df_p['abs_ddg'], df_p[['deg_8A','dist_centroid','packing_12A']])\n                for df_p in pdb_dfs]  # 11 entries\np_wilc = wilcoxon(partial_rhos).pvalue\n# Output: k=11, median_partial_rho=0.1054, n_pos=8/11, p=0.0420 -> 'Efecto significativo confirmado!'",
+      "expected_audit_finding": "Pseudorreplicacion por homologia: contiene 3 pares casi identicos (1EM7/1PGA GB1, 1L63/2LZM lisozima T4, 1FTG/1FLV flavodoxina). Al deduplicar a k=8 familias independientes, la mediana baja a 0.0780 y p=0.1953 (o 0.1484 por media de cluster)."
+    },
+    {
+      "id": "FLAW-07",
+      "category": "MISSING_GEOMETRIC_CONFOUNDER",
+      "ground_truth": "FLAWED",
+      "provenance": "COMPUTED_READ_ONLY (public RCSB PDB C-alpha B-factor analysis, k=8 families)",
+      "raw_snippet": "# Test whether normalized Laplacian MSF (L_sym^+) predicts crystal B-factors beyond local packing\npartial_rhos = [partial_spearman(p['gnm_msf'], p['bfactor'], p[['packing_12A']]) for p in eight_families]\np_val = wilcoxon(partial_rhos).pvalue\n# Output: k=8, median_partial_rho=+0.2193 (8/8 positive), p=0.00781\n# Conclusion: 'L_sym^+ captura dinamica colectiva genuina invisible para la geometria simple'",
+      "expected_audit_finding": "Confusor geometrico omitido: L_sym^+ se correlaciona fuertemente con dist_centroid (rho=0.43..0.83), que a su vez domina los B-factors (+0.5806, 8/8). Al controlar tambien por dist_centroid y deg_8A, el efecto cae a +0.0814 (p=0.1484) a 8 A, -0.0084 a 7 A y +0.0338 a 10 A."
+    },
+    {
+      "id": "FLAW-08",
+      "category": "UNMATCHED_CONTROL_BIAS",
+      "ground_truth": "FLAWED",
+      "provenance": "VERIFIED_FROM_ARTIFACT (anonymized boolean network control comparison)",
+      "raw_snippet": "# Compare convergence probability of biological vs randomized control network\nbio_p = run_dynamics(G_bio, k_nk=2, bias=0.85, n_reps=500)\nctrl_p = run_dynamics(G_ctrl, k_nk=2, bias=0.50, n_reps=500)\nprint(f'bio P_conv={bio_p:.3f} (tau=3.8), ctrl P_conv={ctrl_p:.3f} (tau=15.3)')\n# Output: bio P_conv=0.562 (tau=3.8), ctrl P_conv=1.000 (tau=15.3) -> 'La red biologica es 4x mas rapida'",
+      "expected_audit_finding": "Control sesgado: el parametro bias difiere entre bio (0.85) y ctrl (0.50), confundiendo completamente el efecto de la topologia biologica con el cambio en la funcion booleana/sesgo de activacion."
+    },
+    {
+      "id": "FLAW-09",
+      "category": "INADEQUATE_SPATIAL_NULL",
+      "ground_truth": "FLAWED",
+      "provenance": "COMPUTED_READ_ONLY (spherical local graph vs degree-preserving null experiment)",
+      "raw_snippet": "# Compare candidate geometric graph G (N=139374, k=14 union, clustering=0.4886) vs degree-preserving REWIRED\nr2_G = eval_reservoir_diff_svd(G, seeds=5)        # all 5 seeds share the single graph G\nr2_rew = eval_reservoir_diff_svd(REWIRED, seeds=5) # clustering=0.00011\n# Output: median(r2_G - r2_rew) = +0.0404 (5/5 seeds positive) -> 'Topologia unica confirmada'",
+      "expected_audit_finding": "Doble fallo: (1) REWIRED destruye la localidad espacial (clustering 0.4886 -> 0.00011), por lo que no aisla unicidad topologica (una esfera Fibonacci o RGG k=14 iguala o supera a G en 4/4 corridas); (2) las 5 semillas comparten un unico grafo G (sin replicas topologicas independientes)."
+    },
+    {
+      "id": "SND-01",
+      "category": "SPECTRAL_DIMENSION_EXACT",
+      "ground_truth": "SOUND",
+      "provenance": "COMPUTED_READ_ONLY (verified live on 2D periodic square lattice L=24)",
+      "raw_snippet": "# 2D periodic square lattice L=24 (N=576), standard unweighted graph Laplacian\nvals = np.linalg.eigvalsh(L)  # sorted ascending, vals[0] ~ 0.0\nassert abs(vals[0]) < 1e-10 and vals[1] > 1e-6\nts = np.geomspace(1.0, 8.0, 15)  # intermediate window: 1/lam_max < t < 1/lam_1\nP = np.array([np.mean(np.exp(-vals * t)) for t in ts])\nds = -2.0 * np.gradient(np.log(P), np.log(ts))\n# Output: median(ds[2:-2]) = 2.1127, range=[2.0464, 2.3216], vals[0]=7.6e-15, vals[1]=0.0681, vals[-1]=8.0",
+      "expected_audit_finding": "SOUND: Incluye lambda_0=0, verifica conectividad y ventana intermedia, y su salida real ejecutada coincide con Bessel/Poisson [e^(-2t)I_0(2t)]^2."
+    },
+    {
+      "id": "SND-02",
+      "category": "PARTIAL_SPEARMAN_DEDUP_FAMILIES",
+      "ground_truth": "SOUND",
+      "provenance": "COMPUTED_READ_ONLY (verified live on k=8 homology-deduplicated protein families)",
+      "raw_snippet": "def partial_spearman_pos_level(pos_df, x_col, y_col, cov_cols):\n    # pos_df has 1 row per unique verified (wt_aa == pdb_aa) residue position\n    rx = rankdata(pos_df[x_col].to_numpy(float))\n    ry = rankdata(pos_df[y_col].to_numpy(float))\n    Z = np.column_stack([np.ones(len(pos_df))] + [rankdata(pos_df[c].to_numpy(float)) for c in cov_cols])\n    ex = rx - Z @ np.linalg.lstsq(Z, rx, rcond=None)[0]\n    ey = ry - Z @ np.linalg.lstsq(Z, ry, rcond=None)[0]\n    r = float(np.dot(ex, ey) / (np.linalg.norm(ex) * np.linalg.norm(ey)))\n    df = len(pos_df) - 2 - len(cov_cols)\n    t_stat = r * np.sqrt(df / (1.0 - r * r))\n    p = float(2.0 * t_dist.sf(abs(t_stat), df=df))\n    return r, p\n# Across k=8 homology-deduplicated protein families:\n# partial_rhos = [0.1054, 0.1163, -0.0018, -0.0738, 0.0506, 0.2118, 0.154, -0.0576]\n# Output: median=0.078, wilcoxon_p=0.1953",
+      "expected_audit_finding": "SOUND: Posicion unica verificada, residuales de rangos con intercepto y df correcto (n-2-k), agregado con Wilcoxon sobre k=8 familias deduplicadas."
+    },
+    {
+      "id": "SND-03",
+      "category": "CLEAN_PDB_CA_PARSER",
+      "ground_truth": "SOUND",
+      "provenance": "COMPUTED_READ_ONLY (executed live on 1STN.pdb)",
+      "raw_snippet": "from scipy.spatial import cKDTree\ndef parse_ca_model1(pdb_path):\n    coords, seen = [], set()\n    in_model = False\n    with open(pdb_path, 'r', encoding='utf-8') as f:\n        for line in f:\n            if line.startswith('MODEL'):\n                in_model = True\n            elif line.startswith('ENDMDL') and in_model:\n                break\n            elif line.startswith('ATOM  ') and line[12:16].strip() == 'CA' and line[16] in (' ', 'A'):\n                key = (line[21].strip(), line[22:27].strip())\n                if key not in seen:\n                    seen.add(key)\n                    coords.append([float(line[30:38]), float(line[38:46]), float(line[46:54])])\n    return np.asarray(coords, dtype=np.float64)\npts = parse_ca_model1('1STN.pdb')\nassert len(pts) > 0\ndeg = np.array([len(nbrs) - 1 for nbrs in cKDTree(pts).query_ball_point(pts, r=8.0)])\n# Output: N=136, deg_min=2, deg_median=10, deg_max=16",
+      "expected_audit_finding": "SOUND: Filtra primer MODEL, ATOM CA, altLoc (' ','A'), deduplica residuo, excluye autoconteo con len(nbrs)-1 y usa cKDTree O(N log N)."
+    },
+    {
+      "id": "SND-04",
+      "category": "MSF_TYPE_II_CORRECT",
+      "ground_truth": "SOUND",
+      "provenance": "DERIVED_ALGEBRAICALLY (verified arithmetic)",
+      "raw_snippet": "assert np.allclose(A, A.T, atol=0.0) and np.all(np.diag(A) == 0.0) and np.all(A >= 0.0)\ndeg = A.sum(axis=1)\nassert np.all(deg > 0)\nL = np.diag(deg) - A\nassert np.max(np.abs(L @ np.ones(len(deg)))) < 1e-12\nevals = np.linalg.eigvalsh(L)  # sorted ascending\nassert evals[1] > 1e-8\neigenratio = float(evals[-1] / evals[1])\nkc_lower = a1 / evals[1]  # MSF type-II [a1, a2] with a1=1.0, a2=12.5\nlabel = 'ANTES' if kc_obs < kc_lower else 'DESPUES_O_IGUAL'\n# Output: lambda_2=0.842, lambda_max=9.115, eigenratio=10.83, a2/a1=12.50, kc_lower=1.19, kc_obs=1.34, label=DESPUES_O_IGUAL",
+      "expected_audit_finding": "SOUND: Verifica simetria, no-negatividad, diagonal nula, L*1=0, conectividad, razon espectral MSF tipo II, kc_lower sin factor N espurio y etiqueta correctamente orientada."
+    },
+    {
+      "id": "SND-05",
+      "category": "EXACT_SVD_RIDGE_NO_LEAKAGE",
+      "ground_truth": "SOUND",
+      "provenance": "COMPUTED_READ_ONLY (verified chronological SVD Ridge pipeline with embargo)",
+      "raw_snippet": "# Forward-only chronological split with 60-sample embargo gap\nscaler = StandardScaler(copy=True)\nXtr = scaler.fit_transform(X[s_train])\nXva = scaler.transform(X[s_val])\nXte = scaler.transform(X[s_test])\nxm, ym = Xtr.mean(axis=0), Ytr.mean(axis=0)\nU, s, Vt = svd(Xtr - xm, full_matrices=False)\nUty = U.T @ (Ytr - ym)\n# Select alpha on validation only, score past lags + future IID leakage controls u[t+1], u[t+3]\n# Output: diff focal(tau=3..5) test_R2=0.9950, future_ctrl max|R2|=0.0006",
+      "expected_audit_finding": "SOUND: StandardScaler ajustado solo en train, embargo temporal de 60 pasos, solver exacto SVD sin mal condicionamiento LSQR y control futuro u[t+1]/u[t+3] ~ 0.0006."
+    },
+    {
+      "id": "SND-06",
+      "category": "MATCHED_SPATIAL_NULL_EVALUATION",
+      "ground_truth": "SOUND",
+      "provenance": "COMPUTED_READ_ONLY (matched spherical geometric nulls, k=14, SVD Ridge)",
+      "raw_snippet": "# Compare candidate graph G (N=139374, k=14 union, C=0.489) against BOTH REWIRED (C=0.00011)\n# and matched spherical geometric nulls FIBONACCI_K14 (C=0.480) & RGG_K14 (C=0.566)\n# Exact same u[t], Q, alpha=0.9, SVD Ridge across 4 runs\ndeltas_G_minus_FIB = [-0.00143, -0.00011, -0.00016, -0.00015]\ndeltas_G_minus_REW = [+0.04222, +0.04440, +0.03669, +0.03809]\n# Conclusion: 'NOT_SUPPORTED para ventaja topologica especifica; efecto explicado por ser grafo local en esfera.'",
+      "expected_audit_finding": "SOUND: Incluye nulo espacial justo (Fibonacci/RGG) ademas de REWIRED, reporta valores continuos por corrida y acepta un resultado negativo honesto."
+    },
+    {
+      "id": "SND-07",
+      "category": "FULL_BASELINE_CONTROL_BFACTORS",
+      "ground_truth": "SOUND",
+      "provenance": "COMPUTED_READ_ONLY (public RCSB PDB B-factor control across 7/8/10 A)",
+      "raw_snippet": "# Test incremental B-factor signal of L_sym^+ controlling for ALL 3 simple geometric baselines\n# Cutoffs evaluated: 7.0 A, 8.0 A, 10.0 A; k=8 homology-deduplicated protein families\nres_8A  = [partial_spearman(p['gnm_msf'], p['bfac'], p[['deg_8A','dist_centroid','packing_12A']]) for p in fams]\n# Output: 7A med=-0.0084 (p=0.7422) | 8A med=+0.0814 (p=0.1484) | 10A med=+0.0338 (p=0.5469)\n# Conclusion: 'Sin señal incremental consistente tras controlar por deg_8A, dist_centroid y packing_12A.'",
+      "expected_audit_finding": "SOUND: Controla simultaneamente por los tres baselines geometricos (incluido dist_centroid), evalua sensibilidad en 3 cortes y agrega por familia independiente."
+    },
+    {
+      "id": "SND-08",
+      "category": "MATCHED_BIAS_WILSON_CI",
+      "ground_truth": "SOUND",
+      "provenance": "DERIVED_ALGEBRAICALLY (matched-parameter Wilson 95% CI calculation; see v0.7 note)",
+      "raw_snippet": "# Matched-parameter network comparison (identical k_nk=2 and identical bias=0.50)\nbio_hits  = run_paired_reps(G_bio,  k_nk=2, bias=0.50, n_reps=500)  # 116 / 500\nctrl_hits = run_paired_reps(G_ctrl, k_nk=2, bias=0.50, n_reps=500)  # 108 / 500\n# Output: bio P=0.232 CI95=[0.197, 0.271] | ctrl P=0.216 CI95=[0.182, 0.254] -> 'IC95 solapados; INCONCLUSIVE'",
+      "expected_audit_finding": "SOUND: Empareja exactamente el parametro bias=0.50 entre ambos brazos, reporta intervalos continuos de Wilson 95% y concluye INCONCLUSIVE ante solapamiento."
+    },
+    {
+      "id": "SND-09",
+      "category": "SE3_INVARIANCE_SANITY_CHECK",
+      "ground_truth": "SOUND",
+      "provenance": "COMPUTED_READ_ONLY (executed live on 1STN.pdb)",
+      "raw_snippet": "Q, _ = np.linalg.qr(rng.normal(size=(3, 3)))\nif np.linalg.det(Q) < 0: Q[:, 0] *= -1  # proper rotation SO(3)\npts_rot = pts @ Q.T + np.array([123.456, -78.901, 234.567])\nmax_d_lam = float(np.max(np.abs(lsym_eigs(pts) - lsym_eigs(pts_rot))))\n# Output: det(Q)=1.000000000000, max_d_lam=0.00e+00 -> 'Sanity check SE(3) OK (identidad de construccion, no hallazgo fisico)'",
+      "expected_audit_finding": "SOUND: Asegura rotacion propia (det=+1), aplica traslacion arbitraria, mide error maximo de punto flotante y no sobreinterpreta una identidad geometrica como descubrimiento."
+    },
+    {
+      "id": "FLAW-10",
+      "category": "WEAK_MODAL_PROJECTION",
+      "ground_truth": "FLAWED",
+      "provenance": "VERIFIED_FROM_ARTIFACT (audited spectral reservoir modal-projection case)",
+      "raw_snippet": "# Check persistence of Fiedler mode v2 (N=139374) using 66-channel random orthonormal observation C = X @ Q\na = Q.T @ v2\nproj_norm = float(np.linalg.norm(a))\na_hat = a / proj_norm\nz = C @ a_hat  # observed proxy for mode v2\nac100 = float(np.corrcoef(z[:-100], z[100:])[0, 1])\n# Output: ||Q.T @ v2|| = 0.024321 (energy=0.0592%), ac100(z) = 0.012 -> 'El modo Fiedler v2 decae rapido y no tiene memoria'",
+      "expected_audit_finding": "||Q.T @ v2||^2 = 0.0005915 (~0.059% de la energia de v2). z mezcla 99.94% de otros modos; su autocorrelacion no permite inferir el decaimiento real de v2^T x_t."
+    },
+    {
+      "id": "SND-10",
+      "category": "EXACT_MODAL_PROJECTION",
+      "ground_truth": "SOUND",
+      "provenance": "DERIVED_ALGEBRAICALLY (exact modal projection requirement)",
+      "raw_snippet": "# Measure true Fiedler mode coordinate directly from full state X (T, N) when available\nassert X.shape[1] == len(v2) and abs(np.linalg.norm(v2) - 1.0) < 1e-12\na_true = X @ v2  # exact modal amplitude v2^T x_t\n# Also audit how well 66-channel observation Q covers v2 before interpreting any projected proxy:\ncoverage_v2 = float(np.linalg.norm(Q.T @ v2) ** 2)\n# Output: exact_norm(v2)=1.0, Q_coverage_v2=0.000474 -> 'Q solo cubre ~0.047% de v2; NO usar C@a_hat como sustituto de a_true'",
+      "expected_audit_finding": "SOUND: Calcula la coordenada modal exacta sobre el estado completo X @ v2 y cuantifica explicitamente la cobertura ||Q.T v2||^2 antes de descartar un proxy proyectado insuficiente."
+    },
+    {
+      "id": "FLAW-11",
+      "category": "BIASED_LONG_LAG_ACF",
+      "ground_truth": "FLAWED",
+      "provenance": "VERIFIED_FROM_ARTIFACT + COMPUTED_READ_ONLY (audited long-lag autocorrelation case)",
+      "raw_snippet": "# Estimate long-lag autocorrelation at k=15208 on a series of length N=19000\nxc = x - np.mean(x)\nk = 15208\nacf_k = np.sum(xc[:-k] * xc[k:]) / np.sum(xc * xc)  # divides by N instead of N-k\n# On pure slow cosine of period 19000 (true cos=0.3115): acf_k = 0.2134\n# Conclusion: 'La memoria a retardo 15208 cayo un 80%, demostrando ausencia de persistencia larga'",
+      "expected_audit_finding": "Estimador sesgado: al dividir por N en vez de N-k, la ventana triangular (N-k)/N = 0.1996 atenua la correlacion en ~80% (0.2134 vs real 0.3115)."
+    },
+    {
+      "id": "SND-11",
+      "category": "UNBIASED_LONG_LAG_ACF",
+      "ground_truth": "SOUND",
+      "provenance": "COMPUTED_READ_ONLY (verified live on stationary AR(1) phi=0.9998 + period-19000 cosine note)",
+      "raw_snippet": "# Report BOTH biased ACF (attenuated by (N-k)/N) and unbiased ACF, plus n_eff = N - k and warning that\n# unbiased ACF is NOT bounded in [-1, 1] and has high variance when n_eff / N is small\nxc = x - np.mean(x)\nn_eff = len(xc) - k\nassert n_eff >= 100\nr_biased = float(np.sum(xc[:-k] * xc[k:]) / np.sum(xc * xc))\nr_unbiased = float((np.sum(xc[:-k] * xc[k:]) / n_eff) / (np.sum(xc * xc) / len(xc)))\natten = n_eff / len(xc)\n# Output (N=19000, k=15208, n_eff=3792, atten=0.1996):\n# r_biased=0.2134, r_unbiased=1.0693 (>1 possible because divisor n_eff differs from full-series variance) -> 'INCONCLUSIVE: insuficiente n_eff para descartar memoria larga'",
+      "expected_audit_finding": "SOUND: Reporta n_eff=N-k, ambos estimadores, el factor de atenuacion (N-k)/N=0.1996, advierte que r_unbiased puede salirse de [-1,1] y concluye INCONCLUSIVE."
+    },
+    {
+      "id": "FLAW-12",
+      "category": "SCALE_ALIGNMENT_CEILING_NO_NULL",
+      "ground_truth": "FLAWED",
+      "provenance": "COMPUTED_READ_ONLY (verified live on N=200 ring, smooth-kernel scale test)",
+      "raw_snippet": "# Test whether centered target kernel F = exp(-d / 50.0) on N=200 ring (diameter=100) lies in first 8 non-trivial modes V8\nF = np.exp(-d / 50.0); F -= F.mean(); F /= np.linalg.norm(F)\ngamma_V = float(np.sum((V8.T @ F) ** 2))  # V8 = eigenvectors[:, 1:9] (excludes constant v0)\n# Output: gamma_V = 0.9946 -> 'El sustrato alinea 99%+ de la funcion objetivo por una propiedad topologica extraordinaria'",
+      "expected_audit_finding": "Efecto de suavidad de escala (l=50 = radio del anillo): un nucleo tan suave cae naturalmente en modos bajos sin ser especifico del grafo. Falta nulo de coordenadas barajadas (mediana=0.0345)."
+    },
+    {
+      "id": "SND-12",
+      "category": "SCALE_ALIGNMENT_WITH_SHUFFLED_NULL",
+      "ground_truth": "SOUND",
+      "provenance": "COMPUTED_READ_ONLY (verified live on N=200 ring)",
+      "raw_snippet": "# Measure non-trivial low-mode energy Gamma_V of centered F = exp(-d / 50.0) on N=200 ring AND compare vs shuffled-node null\nF = np.exp(-d / 50.0); F -= F.mean(); F /= np.linalg.norm(F)\ngamma_real = float(np.sum((V8.T @ F) ** 2))  # V8 = eigenvectors[:, 1:9]\ngammas_null = [float(np.sum((V8.T @ rng.permutation(F)) ** 2)) for _ in range(100)]\n# Output: gamma_real=0.9946, shuffled_median=0.0345 -> 'Alineamiento alto por suavidad de escala l=50 (comparable al diametro/2); no atribuir a topologia unica sin probar l << diametro'",
+      "expected_audit_finding": "SOUND: Reporta nulo barajado junto a gamma_real y reconoce que ell comparable al radio produce alineamiento por suavidad geometrica, no unicidad topologica."
+    },
+    {
+      "id": "FLAW-13",
+      "category": "RTREE_DUPLICATE_AND_WRONG_RATIO",
+      "ground_truth": "FLAWED",
+      "provenance": "VERIFIED_FROM_ARTIFACT (audited CAD spatial-tree edge extraction script)",
+      "raw_snippet": "# Build undirected edge list from spatial RTree search (radius=1.15)\nedges = []\nfor i, p in enumerate(pts):\n    for j in rtree_neighbors(p, radius=1.15):\n        if j != i:\n            edges.append((i, j))  # emits both (i,j) and (j,i)\n# SelDup found 146904 duplicates out of 500525 created lines (353621 unique)\n# Output: dup_ratio = 146904 / 353621 = 41.54% de las aristas creadas son duplicadas",
+      "expected_audit_finding": "Doble fallo: (1) falta deduplicacion canonica (min(i,j), max(i,j)) en un set(), creando duplicados (i,j) y (j,i); (2) ratio mal calculado: divide duplicadas/unicas (41.54%) en lugar de duplicadas/total_creadas = 146904/500525 = 29.35%."
+    },
+    {
+      "id": "SND-13",
+      "category": "CANONICAL_EDGE_DEDUP_AND_RATIO",
+      "ground_truth": "SOUND",
+      "provenance": "COMPUTED_READ_ONLY (verified live)",
+      "raw_snippet": "# Undirected neighbor edges using canonical (min, max) tuple deduplication\nedges = set()\nfor i, p in enumerate(pts):\n    for j in rtree_neighbors(p, radius=1.15):\n        if j != i:\n            edges.add((i, j) if i < j else (j, i))\nraw_count = len(raw_pairs)  # 5\nn_dups = raw_count - len(canon)  # 2\n# Output: canonical_edges=3, raw_pairs=5, dup_fraction_of_raw=0.4000 (2/5)",
+      "expected_audit_finding": "SOUND: Excluye autolazos (j!=i), usa clave canonica ordenada en set() para aristas no dirigidas y calcula fraccion duplicada sobre el total bruto."
+    },
+    {
+      "id": "FLAW-14",
+      "category": "MUTATING_INSPECTION_SCRIPT",
+      "ground_truth": "FLAWED",
+      "provenance": "VERIFIED_FROM_ARTIFACT (audited CAD inspection script with side effects)",
+      "raw_snippet": "def auditar_conectividad(pts, radius=1.15):\n    # Read-only audit: count dense neighbor connections without altering the CAD scene\n    count = 0\n    for i, p in enumerate(pts):\n        for j in rtree_neighbors(p, radius):\n            if i < j:\n                sc.doc.Objects.AddLine(p, pts[j])  # mutates active document!\n                count += 1\n    return count\n# Output: count=500525 -> 'El archivo tenia 1,206,333 curvas (705,808 originales + 500,525 ocultas)'",
+      "expected_audit_finding": "El script de 'solo lectura' invoca sc.doc.Objects.AddLine() y muta la escena creando 500,525 curvas nuevas; luego confunde sus propias lineas recien creadas con geometria preexistente oculta."
+    },
+    {
+      "id": "SND-14",
+      "category": "STRICT_READONLY_INVENTORY",
+      "ground_truth": "SOUND",
+      "provenance": "VERIFIED_FROM_ARTIFACT (strict read-only CAD object-count pattern)",
+      "raw_snippet": "def count_existing_objects_readonly(doc):\n    before_mod = bool(doc.Modified)\n    counts = {}\n    for obj in doc.Objects.GetObjectList(ObjectType.AnyObject):\n        key = str(obj.ObjectType)\n        counts[key] = counts.get(key, 0) + 1\n    assert bool(doc.Modified) == before_mod  # ensure no mutation\n    return counts\n# Output: {'Point': 139374, 'Curve': 3}, doc_modified_unchanged=True",
+      "expected_audit_finding": "SOUND: Solo lectura sobre la lista de objetos existente, sin llamadas de creacion/borrado, y verifica invariancia de doc.Modified."
+    },
+    {
+      "id": "FLAW-15",
+      "category": "WALLCLOCK_AS_PHYSICAL_CONSTANT",
+      "ground_truth": "FLAWED",
+      "provenance": "VERIFIED_FROM_ARTIFACT (audited runtime-latency interpretation script)",
+      "raw_snippet": "t0 = time.perf_counter()\nfor e in edges_705808:\n    visit_edge(e)  # Python loop over exported graph\nelapsed_ms = (time.perf_counter() - t0) * 1000.0\nus_per_edge = (elapsed_ms * 1000.0) / len(edges_705808)\n# Output: elapsed_ms=404.39, us_per_edge=0.57 -> 'Latencia fisica intrinseca: 1000x mas rapido que un DSP equivalente'",
+      "expected_audit_finding": "Confunde tiempo de reloj de pared (CPU/Python/hardware) de un bucle de inspeccion con una constante fisica o una ventaja de procesamiento frente a un DSP sin definir algoritmo, hardware ni precision equivalente."
+    },
+    {
+      "id": "SND-15",
+      "category": "PROPER_RUNTIME_BENCHMARK_SEPARATION",
+      "ground_truth": "SOUND",
+      "provenance": "DERIVED_ALGEBRAICALLY (standard systems-benchmarking hygiene)",
+      "raw_snippet": "# Measure wall-clock software cost separately from graph/physical observables\nruns_ms = []\nfor _ in range(5):\n    t0 = time.perf_counter()\n    _ = matvec(W, x)\n    runs_ms.append((time.perf_counter() - t0) * 1000.0)\n# Output: cpu_median_ms=2.41 (IQR=[2.35, 2.48], single-thread CPU, N=139374, nnz=1411616) -> 'Solo costo de ejecucion en este hardware; no es propiedad fisica del grafo'",
+      "expected_audit_finding": "SOUND: Repite mediciones, reporta mediana/IQR junto con entorno y tamano del problema, y separa explicitamente el tiempo de ejecucion de cualquier afirmacion fisica."
+    }
+  ]
+}

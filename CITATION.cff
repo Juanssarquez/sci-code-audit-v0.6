@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "Si usas este benchmark o esta nota, cita esta versión (y añade el DOI de Zenodo cuando esté disponible)."
+type: software
+title: "Scientific-code audit benchmark v0.6 (FLAWED/SOUND) and methodological note on graph-Laplacian descriptors vs. geometric baselines in proteins"
+abstract: >-
+  Two frozen, independently audited deliverables. (1) A 30-case scientific-code
+  audit benchmark (15 FLAWED + 15 SOUND anonymized Python snippets) with a frozen
+  isolated evaluation (one case per archived session) of one model: 28/30 =
+  93.33% balanced accuracy (TP 14, TN 14, FP 1 on SND-08, FN 1 on FLAW-01).
+  (2) A methodological note reporting a negative result: across 11 public RCSB
+  PDB entries clustered into 8 sequence-independent protein families
+  (FireProtDB), symmetric-normalized and combinatorial graph-Laplacian
+  descriptors do not outperform elementary geometric baselines for |ddG| or
+  crystallographic C-alpha B-factors. Mixed licensing: code PolyForm
+  Noncommercial 1.0.0; benchmark data CC BY-NC 4.0; note CC BY-NC-ND 4.0.
+  Commercial use requires a separate license.
+version: 0.6.0
+date-released: 2026-12-20
+authors:
+  - family-names: "Suarez Sarquez"
+    given-names: "Juan Camilo"
+    email: "juanssarquez@gmail.com"
+    # affiliation: "[AFILIACIÓN]"
+    # orcid: "https://orcid.org/[ORCID]"
+repository-code: "https://github.com/Juanssarquez/sci-code-audit-v0.6"
+# doi: "[DOI_ZENODO]"   # añadir DOI completo (ej. 10.5281/zenodo.1234567) tras la primera release en Zenodo
+license: "PolyForm-Noncommercial-1.0.0"
+keywords:
+  - scientific code audit
+  - benchmark
+  - negative science
+  - LLM evaluation
+  - protein contact networks
+  - graph Laplacian
+  - B-factors
+  - FireProtDB
+  - reproducibility
