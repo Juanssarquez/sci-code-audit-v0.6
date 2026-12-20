@@ -4,6 +4,8 @@
 
 `Versión 0.6.0` · `2026-12-20` · Public release of two frozen, independently audited deliverables.
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25440805.svg)](https://doi.org/10.5281/zenodo.25440805)
+
 > **Licencias (resumen):** código `PolyForm Noncommercial 1.0.0` · datos del benchmark `CC BY-NC 4.0` · nota biofísica `CC BY-NC-ND 4.0`.
 > **Uso comercial requiere licencia separada:** `juanssarquez@gmail.com`. Detalle en [Licencias](#5-licencias).
 
@@ -180,10 +182,11 @@ Los metadatos están en [`CITATION.cff`](CITATION.cff) y [`.zenodo.json`](.zenod
 ```text
 Juan Camilo Suarez Sarquez (2026). Scientific-code audit benchmark v0.6 (FLAWED/SOUND) and
 methodological note on graph-Laplacian descriptors vs. geometric baselines in proteins
-(Version 0.6.0) [Software]. Zenodo. https://doi.org/[DOI_ZENODO]
+(Version 0.6.0) [Software]. Zenodo. https://doi.org/10.5281/zenodo.25440805
 ```
 
-El DOI se añadirá aquí y en `CITATION.cff` tras la primera release en Zenodo.
+- **DOI de esta versión (`v0.6.0`):** [`10.5281/zenodo.25440805`](https://doi.org/10.5281/zenodo.25440805) ([registro archivado](https://zenodo.org/records/25440805)).
+- **DOI de concepto (todas las versiones):** [`10.5281/zenodo.25440804`](https://doi.org/10.5281/zenodo.25440804).
 
 ---
 

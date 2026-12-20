@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Si usas este benchmark o esta nota, cita esta versión (y añade el DOI de Zenodo cuando esté disponible)."
+message: "Si usas este benchmark o esta nota, cita esta versión (DOI: 10.5281/zenodo.25440805)."
 type: software
 title: "Scientific-code audit benchmark v0.6 (FLAWED/SOUND) and methodological note on graph-Laplacian descriptors vs. geometric baselines in proteins"
 abstract: >-
@@ -20,10 +20,8 @@ authors:
   - family-names: "Suarez Sarquez"
     given-names: "Juan Camilo"
     email: "juanssarquez@gmail.com"
-    # affiliation: "[AFILIACIÓN]"
-    # orcid: "https://orcid.org/[ORCID]"
 repository-code: "https://github.com/Juanssarquez/sci-code-audit-v0.6"
-# doi: "[DOI_ZENODO]"   # añadir DOI completo (ej. 10.5281/zenodo.1234567) tras la primera release en Zenodo
+doi: "10.5281/zenodo.25440805"
 license: "PolyForm-Noncommercial-1.0.0"
 keywords:
   - scientific code audit
